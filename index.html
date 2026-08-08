@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Mes Dépenses</title>
+<meta name="theme-color" content="#141B2E" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="coin">F</span>
+      <div>
+        <h1>Mes Dépenses</h1>
+        <p id="periodLabel" class="period-label">—</p>
+      </div>
+    </div>
+    <button id="monthPicker" class="month-btn" aria-label="Changer de mois">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 2v4M16 2v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <input type="month" id="monthInput" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
+  </header>
+
+  <!-- VIEWS -->
+  <main id="views">
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero-card">
+        <p class="eyebrow">Solde du mois</p>
+        <p id="heroAmount" class="hero-amount">0 F</p>
+        <p id="heroSub" class="hero-sub">sur 0 F budgétisé</p>
+        <div class="hero-bar"><div id="heroBarFill" class="hero-bar-fill"></div></div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <p class="stat-label">Cette semaine</p>
+          <p id="weekTotal" class="stat-value">0 F</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Ce mois</p>
+          <p id="monthTotal" class="stat-value">0 F</p>
+        </div>
+      </div>
+
+      <div id="alertBanner" class="alert-banner hidden"></div>
+
+      <h2 class="section-title">Par catégorie</h2>
+      <div id="categoryRings" class="category-rings"></div>
+
+      <h2 class="section-title">Dernières dépenses</h2>
+      <div id="recentList" class="expense-list"></div>
+    </section>
+
+    <!-- DEPENSES -->
+    <section id="view-expenses" class="view">
+      <h2 class="section-title">Toutes les dépenses</h2>
+      <div id="allExpenseList" class="expense-list"></div>
+    </section>
+
+    <!-- BUDGETS -->
+    <section id="view-budgets" class="view">
+      <div class="view-header-row">
+        <h2 class="section-title no-margin">Catégories & budgets</h2>
+        <button id="addCategoryBtn" class="link-btn">+ Catégorie</button>
+      </div>
+      <div id="budgetList" class="budget-list"></div>
+    </section>
+
+    <!-- NON BUDGETISE -->
+    <section id="view-unbudgeted" class="view">
+      <h2 class="section-title">Dépenses non budgétisées</h2>
+      <p class="hint-text">Dépenses effectuées dans des catégories sans budget défini, ou ayant dépassé leur budget ce mois-ci.</p>
+      <div id="unbudgetedSummary" class="stat-row"></div>
+      <div id="unbudgetedList" class="expense-list"></div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button id="fabAdd" class="fab" aria-label="Ajouter une dépense">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#141B2E" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 12 4l9 8M5 10v10h14V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-btn" data-view="expenses">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Dépenses</span>
+    </button>
+    <button class="nav-btn" data-view="budgets">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Budgets</span>
+    </button>
+    <button class="nav-btn" data-view="unbudgeted">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 2.5 17.5A1.6 1.6 0 0 0 4 20h16a1.6 1.6 0 0 0 1.4-2.5L13.7 3.9a1.6 1.6 0 0 0-2.8 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Alertes</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- MODAL: Add expense -->
+<div id="expenseModal" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3>Nouvelle dépense</h3>
+    <form id="expenseForm">
+      <label class="field">
+        <span>Montant (FCFA)</span>
+        <input type="number" id="fAmount" inputmode="decimal" min="0" step="1" required placeholder="0" />
+      </label>
+      <label class="field">
+        <span>Objet</span>
+        <input type="text" id="fObjet" required placeholder="Ex: Transport, Marché..." />
+      </label>
+      <label class="field">
+        <span>Date</span>
+        <input type="date" id="fDate" required />
+      </label>
+      <label class="field">
+        <span>Catégorie</span>
+        <select id="fCategory" required></select>
+      </label>
+      <div id="formAlert" class="form-alert hidden"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelExpense" class="btn-ghost">Annuler</button>
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Add category / budget -->
+<div id="categoryModal" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3>Catégorie & budget</h3>
+    <form id="categoryForm">
+      <label class="field">
+        <span>Nom de la catégorie</span>
+        <input type="text" id="cName" required placeholder="Ex: Alimentation" />
+      </label>
+      <label class="field">
+        <span>Budget mensuel (FCFA) — laisser 0 si non budgétisée</span>
+        <input type="number" id="cBudget" inputmode="decimal" min="0" step="1" placeholder="0" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="cancelCategory" class="btn-ghost">Annuler</button>
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Confirm alert (dépassement) -->
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal-sheet confirm-sheet">
+    <div class="alert-icon">!</div>
+    <h3 id="confirmTitle">Attention</h3>
+    <p id="confirmText" class="confirm-text"></p>
+    <div class="modal-actions">
+      <button type="button" id="confirmCancel" class="btn-ghost">Annuler</button>
+      <button type="button" id="confirmProceed" class="btn-danger">Enregistrer quand même</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
